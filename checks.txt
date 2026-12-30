@@ -1,0 +1,9 @@
+n=0  labelled graphs=1  feasible pinned rows=0  positive ordered pairs=1
+n=1  labelled graphs=1  feasible pinned rows=0  positive ordered pairs=1
+n=2  labelled graphs=2  feasible pinned rows=2  positive ordered pairs=2
+n=3  labelled graphs=8  feasible pinned rows=16  positive ordered pairs=20
+n=4  labelled graphs=64  feasible pinned rows=164  positive ordered pairs=556
+n=5  labelled graphs=1024  feasible pinned rows=2248  positive ordered pairs=47496
+A5 x A5  distinguishing quadruples at identity=[3300, 3300]  corrections=28800  normalized actions=8
+A5 in S5  equal orbits through arity 3, different at arity 4
+All checks passed.

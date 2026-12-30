@@ -1,0 +1,387 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.02in,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm}
+\usepackage{newtxtext,newtxmath,microtype,xcolor,fancyhdr,enumitem}
+\definecolor{ink}{HTML}{183F63}
+\definecolor{muted}{HTML}{465564}
+\usepackage[colorlinks,linkcolor=ink,urlcolor=ink,citecolor=ink,pdftitle={Finding a graph isomorphism with one batch of decision queries}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}Graph isomorphism search}
+\fancyhead[R]{\small\sffamily\color{muted}30 December 2026}
+\fancyfoot[R]{\small\sffamily\color{muted}\thepage}
+\fancyfoot[L]{\ifnum\value{page}=1\relax\footnotesize\sffamily\color{muted}This work was developed with assistance from OpenAI Codex.\fi}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4.5pt}
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\setlist{nosep,leftmargin=1.6em}
+\raggedbottom
+\newcommand{\GI}{\mathsf{GI}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Inn}{\operatorname{Inn}}
+\newcommand{\Out}{\operatorname{Out}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\Iso}{\operatorname{Iso}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\dom}{\Omega}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\CC}{\mathcal C}
+\newcommand{\set}[1]{\left\{#1\right\}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{cor}[theorem]{Corollary}
+\newcommand{\para}[1]{\par\smallskip\noindent\textbf{#1.}\enspace}
+\begin{document}
+{\fontsize{20}{24}\selectfont\bfseries\color{ink}Finding a graph isomorphism with one batch\\of decision queries\par}
+\medskip
+
+\textbf{Abstract.}
+We give a deterministic polynomial-time truth-table reduction from graph isomorphism search to graph isomorphism decision. It also returns generators of the automorphism groups and the lexicographically least isomorphism. The queries individualize vertices. To decode their answers, we prove that a normal inclusion of permutation groups with the same orbits on ordered $38$-tuples has solvable quotient. We use a chief series to separate successive actions into solvable parts and direct powers of a nonabelian simple group. At each step we keep a solvable coset containing a suitable isomorphism on the domain constructed so far. The proof uses the classification of finite simple groups and deterministic permutation group algorithms.
+
+\section{The reduction}
+Arvind, Beigel and Lozano \cite{ABL} ask whether one can recover an isomorphism using only parallel calls to the graph isomorphism decision problem. In the usual adaptive procedure an answer determines which vertex images to prescribe in the next question. We will choose every question before receiving any answer.
+
+\begin{theorem}\label{main}
+Given two finite simple graphs, one can compute generators of both automorphism groups and, if the graphs are isomorphic, their lexicographically least isomorphism, in deterministic polynomial time with one nonadaptive batch of ordinary $\GI$ queries. On nonisomorphic inputs the algorithm reports that no isomorphism exists.
+\end{theorem}
+
+All permutation domains are finite. We use left actions and compose maps from right to left. For $G\le\Sym(\dom)$ the notation $G^D$ denotes the image on a $G$-set $D$. An \emph{orbital} is an orbit on ordered pairs. Tuples may have repeated entries. A base is an ordered list with trivial pointwise stabilizer. Maps between different domains are represented by a bijection $a$ and generators of a group $H$ on the source, giving the coset $aH$. We call this coset solvable when $H$ is solvable. Here solvability has its usual group-theoretic meaning of a derived series terminating at the identity.
+
+\para{The intermediate problem}
+Suppose that $G\le\Sym(\dom)$ and $G'\le\Sym(\dom')$ are given by generators, and $p:\dom\to\dom'$ is unknown, with $pGp^{-1}=G'$. For $s\le b$ we are given the correspondence
+\[
+             [u]_G\longmapsto [p(u)]_{G'}\qquad (u\in\dom^s).
+\]
+Equivalently we know which pairs of tuples can be matched by an element of $pG$. We call this the \emph{orbit correspondence}. Every member of $pG$ induces it.
+
+\begin{prop}\label{decode}
+For $b=40\cdot38=1520$ one can construct in deterministic polynomial time a solvable coset of bijections $\dom\to\dom'$ containing at least one member of $pG$.
+\end{prop}
+
+If $pG$ consists of all isomorphisms of two colored graphs, intersect the resulting coset with the requirements on vertex colors and ordered-pair adjacency by solvable group string transport. This gives an actual isomorphism. Proposition~\ref{decode} only asserts containment of a representative. We never need to recognize a general coset $pG$ from the correspondence alone.
+
+\para{Obtaining both groups without prior generators}
+We first explain why Proposition~\ref{decode} is enough. Take a graph $X$ on $1,\dots,n$ and put
+\[
+ G_i=\Aut(X)_{1,\dots,i-1},\qquad G_{n+1}=1 .
+\]
+For each $i$, ask all self-comparisons fixing the prefix pointwise and prescribing images of at most $b+2$ further ordered vertices. Inconsistent prescriptions are rejected locally. In the same batch ask the corresponding questions for $Y$, and all comparisons from $X$ to $Y$ with at most $b$ prescriptions, including none.
+
+Process $i=n,\ldots,1$ after the answers arrive. Suppose generators of $H=G_{i+1}$ are known. For each attainable $i\mapsto y\ne i$, take any $z$ for which the answers permit
+\[
+                        i\mapsto y,\qquad z\mapsto i .
+\]
+Such a $z$ is the preimage of $i$ under some witness. This comparison uses two colored copies of $X$, with the prefix fixed and these two additional pins. Its source and target automorphism groups are exactly $H_z$ and $H_y$. Both are computable from $H$. The remaining $b$ prescriptions give their complete orbit correspondence for the transporter. Apply Proposition~\ref{decode} and filter by the colored graphs. This yields one representative for $i\mapsto y$. Together with the identity and $H$, these representatives generate $G_i$ by orbit--stabilizer. In particular, the downward computation uses no new decision queries.
+
+Repeat for $Y$. If the empty cross-comparison succeeds, both groups are now available for the original two graphs. Apply the proposition and filter once more. Given any isomorphism $f$, minimize $f(i)$ successively by right composition with an element of $G_i$ realizing the minimum on the orbit of $i$. Earlier coordinates stay fixed, and the remaining choices form the new representative times $G_{i+1}$. This proves lexicographic minimality. For unequal orders omit the cross-comparisons and still run both self-computations. The empty graph has the trivial group and a unique map to itself.
+
+For equal positive orders, summing the bounds $n^{2s}$ over tuple lengths $s\le b+2$ at $n$ prefixes gives $O(n^{2b+5})$ queries. Give each pinned pair its own common color. To remove colors indexed by $j\ge0$, attach $n+2+j$ leaves to each original vertex of color $j$. The original vertices have degree greater than one, and their numbers of leaf neighbors recover the colors. Each query has polynomial size. The exponent is large. The result concerns polynomial-time reducibility.
+
+\para{How the decoder works}
+A chief series gives a sequence of partitions on a fixed tuple space. In passing to a finer partition, the new kernel has a solvable quotient by a direct product of simple groups. Section~\ref{normal} proves the group-theoretic bound that gives this description. Sections~\ref{tools}--\ref{simple} show how to extend a solvable coset across such a step. Section~\ref{assemble} assembles the steps and accounts for every use of tuple data.
+
+\section{Normal subgroups with the same tuple orbits}\label{normal}
+
+Write $N\sim_k H$ if the two groups have the same orbits on ordered $k$-tuples. With $N\le H$, this says that each element of $H$ agrees on each list of at most $k$ points with some element of $N$. We use ideas from the study of closures of permutation groups, in particular the affine reductions in \cite{PV}. We give the argument for the normal quotient explicitly.
+
+\begin{lemma}\label{normallemma}
+If $N\trianglelefteq H\le\Sym(\dom)$ and $N\sim_k H$ with $k\ge38$, then $H/N$ is solvable.
+\end{lemma}
+
+\begin{proof}
+We induct on $n=|\dom|$, starting with $n\le1$. If $H$ has a base of size at most $k$, agreement on a base gives $N=H$.
+
+\para{Combining images}
+Let $B\trianglelefteq A$ and let $f_i$ be finitely many homomorphisms with kernels $M_i$ having solvable intersection. If every $f_i(A)/f_i(B)$ is solvable, so is $A/B$. In fact the last term $P$ of the derived series of $A$ is perfect and lies in $BM_i$ for every $i$. In $A/B$ its image is contained in the iterated commutator of the images of the $M_i$, since $P=[P,P]$. This commutator lies in the image of $\bigcap_i M_i$ by normality. A solvable perfect group is trivial. This proves the assertion and deals with intransitive $H$ by restricting to its orbits.
+
+\para{Blocks and product actions}
+For a nontrivial block system, let $\pi$ be the permutation action on blocks. The same argument applies if $\dom=\Delta^m$ for $|\Delta|,m\ge2$ and $H$ permutes coordinates and acts by independent alphabet bijections, with $\pi$ the coordinate action. Write $A=\ker\pi$ and $B=A\cap N$. For a block or coordinate $i$, write $H_i,N_i$ for its stabilizers and $f_i$ for the induced action on the block or its alphabet.
+
+On blocks, one representative per requested block witnesses $k$-equivalence of the top actions. Tuples within a block witness it for the two stabilizer images. In the product case use $k$ points as rows. Mark up to $k$ requested coordinates by distinct equality patterns of their columns, using two letters and a different exceptional row in each marked column. Leave the other columns constant. A matching permutation must agree on the marked coordinates. For the local action, place any nonconstant list of letters in coordinate $i$ and make all other columns constant. Agreement forces the coordinate $i$ to be fixed whenever the tested element fixes it. A constant list needs only its one letter tested together with another letter.
+
+All these actions have smaller degree, and the relevant smaller groups are normal. Induction gives solvability of $\pi(H)/\pi(N)$ and of $f_i(H_i)/f_i(N_i)$. Since $[A,N_i]\le B$, the group
+\[
+              (f_i(A)\cap f_i(N_i))/f_i(B)
+\]
+is central in $f_i(A)/f_i(B)$, and the quotient by it embeds in $f_i(H_i)/f_i(N_i)$. Thus $f_i(A)/f_i(B)$ is solvable. The joint kernel on $A$ is trivial. Combining images proves solvability of $A/B$, hence of $H/N$.
+
+\para{Primitive groups}
+We may therefore assume that $H$ is primitive and preserves no nontrivial product decomposition of this kind. Every minimal normal subgroup $R$ of $H$ is transitive and lies in $N$. Indeed, otherwise $R\cap N=1$ and $[R,N]=1$. An element centralizing a transitive group and fixing a point is trivial. Thus $N$ would be regular, since $N$ is transitive. Agreement on pairs then gives $H=N$.
+
+Suppose first that $R=T^m$ for a nonabelian simple group $T$. Let $\alpha$ be a point, and put $M=R_\alpha$. The group $H_\alpha$ permutes the factors transitively because $H=RH_\alpha$ and $R$ is minimal normal. If the projections $M_i$ of $M$ into the factors are proper, $M=\prod_i M_i$. In fact the product is normalized by $H_\alpha$, and its orbit of $\alpha$ is the block associated with $(\prod_i M_i)H_\alpha$. Primitivity forces equality since the product is proper in $R$. For $m>1$ the coset action on $R/M$ now gives the excluded product decomposition. For $m=1$ and nonregular $R$, its centralizer in $H$ is trivial, since a nontrivial normal centralizer would be transitive and force $R$ regular. Then $H/R$ embeds in the solvable group $\Out(T)$ by Schreier's theorem. For regular $R=T$, the stabilizer acts on $T$ by automorphisms. The identity together with a generating pair of $T$ is a base, by two-generation of finite nonabelian simple groups.
+
+In the remaining case $M$ is subdirect. A subdirect subgroup of a direct product of isomorphic nonabelian simple groups is a product of full diagonals on disjoint sets of factors, with possible automorphisms in its identifications. To see this, project away the last factor. The kernel is either that factor or trivial. In the latter case the last projection is a surjection from the earlier product of diagonals, so factors through one simple direct factor. This proves the description inductively. The partition into diagonals is intrinsic, as seen from projections on pairs of factors, and $H_\alpha$ permutes the parts transitively. More than one part again gives the excluded product action on the corresponding coset spaces. A singleton part everywhere would give $M=R$.
+
+There remains the full diagonal in $T^m$, $m\ge2$. Identify the factors to make the diagonal literal. On $R/M$ the stabilizer acts by a common automorphism of $T$ and a permutation of the factors. Indeed it acts by conjugation on $R$, preserving $M$, and this action is faithful since $R$ is transitive. Modulo the diagonal inner automorphisms in $N_\alpha$, the kernel of the permutation on factors embeds in $\Out(T)$. It suffices to treat the factor permutations because $H/N\simeq H_\alpha/N_\alpha$.
+
+For $m\le4$ their group is solvable. Otherwise use $\alpha$ as the first entry of a test and use $k-1$ rows in $T^m$ for the remaining entries. Mark any at most $k$ chosen coordinates by distinct binary columns from
+\[
+                         e_1,\dots,e_{k-1},e_1+e_2 .
+\]
+An entry $1$ in the pattern denotes a fixed nonidentity element of $T$, and every other entry denotes the identity. Each row has a strict majority of identities, also after applying either point stabilizer. Two such rows in the same diagonal coset agree literally, since a common right multiplier must preserve the majority value. The top actions are thus $k$-equivalent. Apply induction on $m<|T|^{m-1}$.
+
+\para{Affine groups}
+An abelian minimal normal subgroup is an elementary abelian regular group $V$. Now
+\[
+        H=V\rtimes P,\qquad N=V\rtimes Q,\qquad
+        Q\trianglelefteq P\le\GL_{\F_p}(V),\qquad Q\sim_{k-1}P.
+\]
+The last relation follows by prepending zero. Primitivity makes $P$ irreducible. It cannot permute the summands in a nontrivial direct sum decomposition of $V$, since this gives the product action already treated.
+
+Choose a largest subfield $F$ of $\End_{\F_p}(V)$ containing the prime scalars and normalized by $P$. Put $q=|F|$, $a=\dim_F V$, $Z=F^\times$, and $P^+=PZ\le\Gamma L_a(q)$. Here $\Gamma L$ denotes the group of invertible semilinear maps. If $P^+\cap\GL_a(q)=Z$, then $P^+$ is solvable. Otherwise take $L/Z$ minimal normal in $P^+/Z$ inside $(P^+\cap\GL_a(q))/Z$.
+
+The $FL$-module $V$ is a direct sum of isomorphic simple modules. Indeed the sum of its simple submodules is nonzero and $P$-invariant, hence all of $V$. The isotypic components are permuted even by the semilinear normalizers in $P$, so there is only one. The center of $\End_{FL}(V)$ is a finite field normalized by $P$ containing $F$, hence equals $F$. By the finite division ring theorem the endomorphism ring of a simple summand is $F$. By the finite-dimensional density theorem, the algebra generated by $L$ on a simple summand $U$ is the full matrix algebra. In particular $U$ is absolutely irreducible and the algebra acts identically on the multiplicity factor $W$ in $V=U\otimes_F W$. Here $\dim U>1$ because $L>Z$.
+
+\para{Two fixed tensor factors}
+If $\dim W>1$, the semilinear normalizer of $L$ in $\Gamma L_a(q)$ preserves both tensor factors. Indeed, after removing a field automorphism in tensor bases, a linear normalizer acts on the first matrix algebra by an inner automorphism. Removing it leaves the centralizer, the second matrix algebra. Thus elements act as $x\otimes y$ with equal field automorphisms, with the two factor maps determined up to reciprocal scalars.
+
+Take the full preimages $P_U,Q_U$ in $\Gamma L(U)$ of the projective factor images of $P,Q$. They are $(k-1)$-equivalent. To test $x\in P_U$, choose $x\otimes y\in P$ and a fixed $w\ne0$. Agreement by $x'\otimes y'\in Q$ on $u_j\otimes w$ gives
+\[
+                 x(u_j)\otimes y(w)=x'(u_j)\otimes y'(w).
+\]
+Unless all $u_j$ vanish, we have $y'(w)=\lambda y(w)$ for a common $\lambda\ne0$, and $\lambda x'$ agrees with $x$ on the list. For a zero list agreement is immediate. By subtracting the first entry of a $k$-tuple and then adjusting the translation, $U\rtimes Q_U$ and $U\rtimes P_U$ are $k$-equivalent. They are a normal pair of smaller degree. Induction gives a solvable quotient. The same holds on $W$. Combine the two projective images of $P$ using their joint scalar kernel. This proves solvability of $P/Q$ in this case.
+
+\para{An absolutely irreducible normal subgroup}
+We now have $\dim W=1$. If $Q$ is solvable, $N$ is primitive solvable. Indeed every $N$-invariant equivalence is a union of orbitals and so is $H$-invariant. By Seress \cite{Seress}, $N$ has a base of size at most four. Agreement on this base plus one arbitrary point gives $H=N$.
+
+Suppose $Q$ is nonsolvable and $L/Z$ is nonabelian simple. The linear part $P_0=P^+\cap\GL_a(q)$ has cyclic quotient in $P^+$. Conjugation embeds $P_0/Z$ in $\Aut(L/Z)$. In fact for a linear map acting trivially on $L/Z$, the scalar discrepancies define a homomorphism $L/Z\to Z$, which vanishes by perfectness. The linear centralizer of $L$ consists of scalars. Thus $P_0/Z$ contains $L/Z$ as the inner group with solvable quotient. The group $P^+$ has only one nonabelian composition factor, counted with multiplicity. Since $P/(P\cap Z)\simeq P^+/Z$, the same is true of $P$. The nonsolvable normal subgroup $Q$ accounts for that factor, proving the claim.
+
+Two possibilities remain. We bound $|H|$ and apply the primitive base bound $2\log_n|H|+24$ of Halasi, Liebeck and Mar\'oti \cite{HLM}. We spell out the estimates, related to \cite[Section 6 and Appendix A]{PV}.
+
+If $L/Z$ is elementary abelian, the commutator pairing on $L/Z$ is alternating and nondegenerate because the center of $L$ is $Z$. Its values lie in the elements of order dividing the relevant prime $r$ in $F^\times$. Thus $|L/Z|=r^{2e}$. Representatives of different cosets are linearly independent in $\End_F(V)$, being eigenvectors under conjugation with distinct characters by nondegeneracy. Hence $2^e\le r^e\le a$. The linear normalizer acts on $L$ fixing $Z$ pointwise, and its action is determined by the images of $2e$ lifts of basis elements. The kernel is $Z$. Therefore
+\[
+ |P^+|\le (q-1)[F:\F_p]\,|L|^{2e}
+ \le q^{4e^2+2e+2}\le q^{6\cdot 2^e}\le n^6.
+\]
+The penultimate bound holds at $e=1,2$, and the polynomial at most doubles in each step from $e=2$ on.
+
+Finally let $L/Z=T^m$ for a nonabelian simple $T$ and $m\ge2$. The preimages $L_i$ of distinct factors commute, since their commutators lie in $Z$ and give homomorphisms from a perfect group to $Z$. The absolute irreducibility of $L$ gives
+\[
+                         V=U_1\otimes_F\cdots\otimes_F U_m
+\]
+with each $L_i$ acting absolutely irreducibly on its own factor. Indeed the translates of a simple $FL_1$-submodule by the other factors are isomorphic summands spanning $V$. The center of its multiplicity algebra commutes with all factors, hence equals $F$. Split off $U_1$ as above and repeat on the multiplicity space, where the remaining product acts absolutely irreducibly. The individual matrix algebras are permuted transitively by $P^+$ by minimal normality of $L/Z$. Their dimensions are equal, so $a=s^m$ with $s=\dim U_i\ge2$. Removing the coordinate permutation and the field automorphism, an element acts by a tensor product of linear maps, by the same matrix algebra argument. It follows that
+\[
+ |P^+|\le q^{ms^2}m![F:\F_p]\le n^4,
+\]
+since $ms^2\le 2s^m$ and $m!\le 2^{\binom m2}\le q^{s^m}$. In both remaining cases $|H|\le n^7$, so $H$ has a base of size at most $38$ and $H=N$. This completes the induction.
+\end{proof}
+
+\section{Computing with solvable cosets}\label{tools}
+
+We record our algorithmic conventions. The input to a permutation group operation consists of generators on explicit finite sets. We use deterministic polynomial-time algorithms for orbits, stabilizers of points, orders, membership, images, kernels, lifts through homomorphisms given on generators, derived and chief series, centralizers in a normalizing group, and Sylow subgroups and conjugacy of Sylow subgroups \cite[Theorem 3.1]{LM}. Redundant generators can always be removed by membership tests. Each retained generator at least doubles the order of the group built so far. Degrees and generator lists remain polynomial throughout.
+
+For a solvable coset we can impose transportation of subsets, of relations of fixed arity, or of a specified permutation subgroup onto another by conjugation. The first two operations use string or set stabilization, and the last uses Luks and Miyazaki \cite[Theorems 1.1, 1.2 and 3.7]{LM}. In each case we compute the full subcoset, or determine emptiness. Translate the target back by the coset representative. For subgroup conjugacy, obtain a transporter and the source normalizer. For set transport one may use the wreath product of the acting group with the group of order two on two copies, stabilize the union of the two marked sets, and look for an element exchanging the copies. Its restriction from the first copy to the second gives a transporter. Extra actions on polynomial-size sets can be appended on generators, retaining the original permutation coordinates. For a subgroup acting on only part of the domain, extend it trivially to the rest. The acting group in these transporter computations is solvable. The subgroup being transported can be arbitrary.
+
+\para{Coset bookkeeping}
+A nonempty set of bijections closed under $u v^{-1}w$ is a coset. A union known to have this property is computed from its constituent cosets by keeping one representative $a$, the source subgroups, and the differences $a^{-1}a_j$ for the other representatives. We project cosets by restricting generators. In the other direction, if a coset of joint maps projects onto a computed coset, lift one representative and the source generators and adjoin generators of the kernel. Lifts of source generators can be obtained by taking differences of lifts of two bijections. These operations require no enumeration of the full coset.
+
+\begin{lemma}[Local tests with variable images]\label{local}
+Let a solvable coset act between two sets of data including index sets $I,I'$. At $i$ a test asks whether the data map $t$ admits a local bijection from a set at $i$ to the set at $t(i)$. Suppose the local conditions respect identity, composition and inverse, with the data maps carried along. Suppose also that for a coset with one fixed image $i\mapsto j$ we can compute the surviving subcoset in polynomial time. Then we can impose the tests at all indices in polynomial time.
+\end{lemma}
+
+\begin{proof}
+For $aH$ and $H$-invariant $W\subseteq I$, the solutions on $W$ form a coset if nonempty. Indeed all maps send $W$ onto $aW$, so witnesses compose under the triple product at the appropriate indices. Intransitive orbits can be processed in succession. In a transitive action of degree greater than one choose a maximal proper invariant equivalence, allowing equality. The action on its $d$ classes is primitive solvable and has order at most $d^4$ by Seress's base bound. Enumerate the image and representatives modulo its kernel. For each representative, process the $d$ classes in succession under the kernel and subsequent subgroups, then merge the successful cosets. A singleton is the stated fixed-image test.
+
+Invariant equivalences can be found by starting at equality and adjoining entire ordered-pair orbits with equivalence closure whenever the result stays proper. At termination any larger proper invariant equivalence would have supplied another such pair. Along a branch the product of the transitive splitting degrees is at most $|I|$, since equal-sized classes divide the current size by $d$. The total work is polynomial. For instance charge a leaf of each transitive split weight $d^4$ for branching, and use the recurrence $\sum_j m_j^5\le m^5$ for disjoint subproblems of sizes summing to $m$ and $d^4 d(m/d)^5=m^5$ for the transitive split. This is the usual orbit and block recursion \cite[pp.~71--72]{LM}.
+\end{proof}
+
+When the local maps are independent for a fixed $t$, the kernel on the added sets is the product of their local kernels. For this use we also require the fixed-image routine to supply a local witness for prescribed surviving data and generators for its local kernel. Both applications below provide these. We can then lift the surviving coset as above. This gives a solvable coset if the local kernels are solvable.
+
+\para{An abelian kernel}
+If $R$ is transitive on $O$, the permutations of $O$ that centralize $R$ and preserve every $R$-orbital form an abelian group. For any $c$ centralizing $R$ the graph of $c$ is one orbital, by transitivity. A permutation preserving it commutes with $c$. We will use this observation twice.
+
+\section{Lifting across a solvable kernel}\label{solvable}
+
+Let $A\le\Sym(E\sqcup D)$ preserve both parts, and let $A'$ be the target group on $E'\sqcup D'$. We use $p$ also for an unknown part-preserving bijection conjugating $A$ onto $A'$. All input cosets on an old domain consist of maps to its specified target domain. The $A$-orbit correspondence on tuples of $D$ is understood to be induced by $p$. A restriction to $E$ is denoted by $p_E$.
+
+\begin{lemma}\label{rel}
+Suppose that $A,A'$ are given, $K=\ker(A\to A^E)$ is solvable, and a solvable coset on $E\to E'$ contains $p_E$. Given the orbit correspondence on $D$ through arity ten, one can compute in polynomial time a solvable coset on $E\sqcup D\to E'\sqcup D'$ containing $p$.
+\end{lemma}
+
+\begin{proof}
+Write $Q=A^E$ and use primes for the target data. First restrict the given coset to conjugators of $Q$ onto $Q'$. Define the tagged sets
+\[
+                W_j=K\backslash D^j\quad(1\le j\le5),
+                \qquad W=\bigsqcup_{j=1}^5 W_j .
+\]
+They are explicit, and $A$ acts on $W$ through $Q$ by normality of $K$. Compute the action of $Q$ on generators using lifts in $A$. The same holds on the target side. The $Q$-orbits in $W$ and their ordered-pair orbitals are paired with the target ones. Indeed each is the image of an $A$-orbit of tuples of length at most ten. Equivariant surjections take an orbit onto an orbit. From one representative and its supplied orbit correspondence we know which orbit to use, even when several original orbits project onto the same one.
+
+\para{Lifting to the orbit labels}
+For each $Q$-orbit $O$ in $W$ with corresponding $O'$, seek a bijection $f:O\to O'$ with
+\[
+              f(gx)=(tgt^{-1})f(x)\qquad (g\in Q,\ x\in O)
+\]
+where $t$ denotes the current map on $E$. Also require that $f$ carry each orbital on $O$ to its prescribed mate. Fix $x\in O$ and try every $y\in O'$. The condition $tQ_x t^{-1}=Q'_y$ is a subgroup transporter on $E$. It is necessary and sufficient for the equivariance equation with $f(x)=y$, and then the equation determines $f$ uniquely. Use orbit representatives taking $x$ to each point to compute $f$. The same formula for differences determines the joint lifts of the generators. Impose the orbital colors by string transport in this solvable coset.
+
+Merge the successful cases for $y$. They give exactly the equivariant maps preserving the required colors, a coset by composition and inversion. Its kernel over the previous data is abelian by the observation in Section~\ref{tools}. Process the orbits in succession. We now have a solvable coset on $E$ and $W$ containing the map induced by $p$. We retain the variables on $W$ throughout the next construction.
+
+\para{A hierarchy respected by the full group}
+The $K$-orbits on $D$ form an $A$-invariant partition, already represented by $W_1$. On each $A$-orbit refine this partition to singletons using a maximal chain of $A$-invariant equivalences, computed by the pair-orbit procedure in Lemma~\ref{local}. Transfer these equivalences to the target using the correspondence on $D^2$. In particular we can transfer the hierarchy even if it is not unique. A parent block $B$ in this chain has a child set $\Delta_B$. The induced action of $A_B$ on $\Delta_B$ is primitive. Any nontrivial intermediate equivalence there could be translated to the other parents, contradicting maximality. The group $K_B$ is transitive on the children since $B$ lies inside a single $K$-orbit and an element of $K$ taking a point of $B$ into $B$ stabilizes $B$.
+
+We claim that the image $R$ of $K_B$ on the children has a base of size at most four. It is a solvable transitive normal subgroup of the primitive image $P$ of $A_B$. We need only treat at least two children. A minimal nontrivial $P$-normal subgroup inside $R$ is elementary abelian and transitive, hence regular. Identify it with a vector space $V$ acting by translations, so $P=V\rtimes L$ with $L$ irreducible and $R=V\rtimes M$, $M\trianglelefteq L$. The sum of the irreducible $M$-submodules is nonzero and $L$-invariant, hence all of $V$. Select a direct sum decomposition into such submodules $V_i$. On each, the affine group given by $V_i$ and the image of $M$ is primitive solvable. Translate a Seress base to include zero. Its at most three remaining vectors form a linear base for that image. Pad with zeros and sum the corresponding vectors across all summands. Fixing the three sums fixes each component separately. Together with zero they form the required base. Algorithmically we can simply try all such short tuples and test stabilizers.
+
+\para{Transporting the projected labels}
+Process one refinement at a time. The parents are already in our data. For $1\le j\le5$, take tuples of $j$ children of a common parent and label them by their $K$-orbits. These labels are available as a quotient of a subset of $W_j$. Project tuples of points in a common parent to their child blocks. A raw $K$-orbit maps onto one orbit of child tuples. On $W_j$ impose transport of the relevant subset and of the equivalence relation of having the same projected orbit. Both are set tests of arity at most two on $W_j$. Adjoin to the data the induced bijections on the projected labels. Use $[v]$ for such a label. All these conditions retain the map induced by $p$. In particular the labels may move with the data map. We never fix a single matching of the labels in advance.
+
+\para{A local lift}
+For a data map $t$ sending $B$ to $B'$, seek $f:\Delta_B\to\Delta'_{B'}$ satisfying
+\[
+                   t[v]=[f(v)]'\qquad(1\le |v|\le5).
+\]
+Choose a nonempty base $a$ of length at most four for $R$. Try each target base $b$ of the same length. Impose $t[a]=[b]'$ and
+\[
+              t\{[a,x]:x\in\Delta_B\}
+                =\{[b,y]':y\in\Delta'_{B'}\}.
+\]
+Both label maps in this display are injective. For instance an element of $K$ fixing $a$ belongs to $K_B$ and fixes all the children. The two injections determine a unique $f$ from $t$ and give the induced action on generators. Check $f(a)=b$ and impose the entire displayed local condition through length five by transporting the graphs of the label functions on tuples crossed with labels.
+
+We have tried every possible image of $a$ because injectivity of the labels with prefix $a$ transfers to the labels with prefix $f(a)$, making it a base. The merged solution set is a coset. Its kernel over fixed data is exactly $R$. In fact $[a]=[f(a)]$ gives some member of $K_B$ taking $a$ to $f(a)$, whose induced permutation in $R$ is unique, and the labels on $(a,x)$ force agreement with it everywhere. Every member of $K_B$ satisfies the kernel condition.
+
+Apply Lemma~\ref{local} on the parents of this refinement, using the projection of this local coset as the fixed-image test. For fixed data, choices at distinct parents are independent under the conditions imposed so far. Lift the surviving coset, adjoining the product of the local solvable kernels. The induced map of $p$ has survived. Repeat down to the singletons, treating singleton root blocks by their existing labels. Finally project to $E\sqcup D$. The work adds over levels, since each level returns generators of one solvable coset before the next begins.
+\end{proof}
+
+\section{Lifting a direct power of a simple group}\label{simple}
+
+\begin{lemma}\label{semisimple}
+In the setting of Lemma~\ref{rel}, suppose instead that
+\[
+     J\trianglelefteq A,\qquad J\le K,\qquad J=T_1\times\cdots\times T_m,
+     \qquad K/J\text{ solvable},
+\]
+where the $T_i$ are isomorphic nonabelian simple groups. Suppose we are given $J$ and $J'=pJp^{-1}$. With the orbit correspondence on $D$ through arity forty, we can compute a solvable coset on $E\sqcup D$ to $E'\sqcup D'$ containing $jp$ for some $j\in J'$.
+\end{lemma}
+
+\begin{proof}
+The action of $J$ on $D$ is faithful since $J$ fixes $E$ pointwise. Put
+\[
+                Z_s=J\backslash D^s\quad(1\le s\le4),\qquad
+                Z=\bigsqcup_{s=1}^4 Z_s .
+\]
+In the image of $A$ on $E\sqcup Z$, the kernel on $E$ is a quotient of $K/J$. Apply Lemma~\ref{rel} to this image and its target counterpart. A tuple of length at most ten in $Z$ is represented, with its sort tags, by at most forty entries of $D$. Orbit correspondences project as in Lemma~\ref{rel}. We obtain a solvable coset on $E$ and $Z$ containing the map of $p$. Restrict it to transport each sort $Z_s$ to $Z'_s$.
+
+\para{Locating the factors}
+Extract the individual factors of $J$ using a chief series of $J$ itself. Normal subgroups of this direct product are products of factors, as follows by taking commutators with each factor. At consecutive terms the centralizer of the smaller in the larger gives the new factor. For $z\in Z_4$ represented by $(x,y,u,v)$ let
+\[
+       F(z)=\{i:\text{some }g\in T_i\text{ satisfies }(gx,gy)=(u,v)\}.
+\]
+Each $T_i$ is normal in $J$, so this is well defined and is computable by orbit traversal on pairs. For every $i$ the cell $U_i=\{z:F(z)=\{i\}\}$ is nonempty. Choose $g,h\in T_i$ and $x$ with $ghx\ne hgx$, and set $y=hx$. An element $l$ of another factor sending $(x,y)$ to $(gx,gy)$ would give
+\[
+                       ghx=gy=ly=lhx=hlx=hgx,
+\]
+a contradiction. Impose transport of the union of the $U_i$ and of its same-cell relation. This gives a factor permutation linked to the data map. Every true conjugator sends the cells according to its actual permutation of the factors.
+
+
+\para{Effective identifications}
+Identify every source and target factor with a common group $T$. Let $d$ bound all input factor degrees, taking the largest of them on both sides. When $|T|\le d^9$, enumerate the groups and try images of a generating pair, checking consistency along the generator edges of the multiplication table. This also handles bounded exceptional coincidences.
+
+Above this threshold use the natural-model algorithms of Kantor, Luks and Mark \cite[Theorem 6.2 and Lemmas 6.3--6.5]{KLM}, also described in \cite[Theorem 2.11]{LST}. For a primitive input, take a nontrivial orbit and its quotient by a maximal proper invariant equivalence. The induced nontrivial simple action is faithful. Its degree is at most $d$, so the large-order hypothesis still holds. An isomorphism given on generators can be inverted by straight-line programs in the image.
+
+The large models are alternating groups on their natural letters or classical groups in natural coordinates. In the latter case identify the finite fields by testing roots and reduce the forms to the same coordinates, allowing scalar multiples. All vectors can be listed in polynomial time in this setting \cite[Section 6.3]{KLM}. Thus one can find matching hyperbolic pairs successively and match the residual anisotropic spaces of bounded dimension by enumeration. Projective matrices are taken modulo scalars. In even characteristic convert an odd orthogonal model to its symplectic model if needed, by the action on the quotient by the one-dimensional radical of the polar form. This is the usual isomorphism $\Omega_{2r+1}(q)\simeq\mathrm{Sp}_{2r}(q)$ for even $q$. Dual linear models give the same projective special linear group after choosing bases. These conversions give evaluable identifications in both directions.
+
+We use \cite[Section 3.6, Proposition 3.18 and Corollary 3.19]{LM} to obtain generators of $\Aut(T)$ modulo $\Inn(T)$ and a faithful permutation representation of $\Aut(T)$ of polynomial degree with the inner embedding of $T$. The explicit factor identifications above supply the input maps needed for its wreath product construction. No enumeration of $\Aut(J)/\Inn(J)$ is involved.
+
+\para{A solvable choice of representatives}
+Take a Sylow $2$-subgroup $S$ of $T$. For each generator modulo inner automorphisms, compose on the left by an inner automorphism taking its image of $S$ back to $S$. This is effective by Sylow conjugacy. The resulting automorphisms generate a subgroup $B$ surjecting onto $\Out(T)$. It is solvable. Indeed its intersection with $\Inn(T)$ lies in the inner image of $N_T(S)$, whose normal $2$-subgroup $S$ has quotient of odd order. Apply the odd order theorem and Schreier's theorem. In particular,
+\[
+                          \Aut(T)=\Inn(T)B .
+\]
+
+Adjoin to each allowed data map $t$ all isomorphisms $\sigma:J\to J'$ using its induced factor bijection and independent coordinate maps from $B$ in the fixed identifications. This gives a solvable coset. Use copies of the faithful representation on separate sets, permuting the copies by the induced factor action. Include the data generators with identity coordinate maps and the independent generators of $B$ on the copies. The kernel over the data is $B^m$.
+
+The action of $p$ by conjugation has the required factor permutation. By left composition with one element $j$ of $J'$ we can arrange that each coordinate automorphism lies in $B$, since the inner corrections are independent. Crucially, $j$ fixes $E'$ pointwise and acts trivially on all the labels $Z'_s$. Thus every prior restriction on the retained data still holds for $jp$. This is the only step in this lift that changes the chosen representative.
+
+\para{Recovering point maps}
+For each $J$-orbit $O$ on $D$, its target $O'$ varies with $t$ on $Z_1$. Require a bijection $f:O\to O'$ satisfying
+\[
+       f(gx)=\sigma(g)f(x)\quad(g\in J,\ x\in O),\qquad
+       t[(x,y)]_J=[(f(x),f(y))]_{J'}\quad(x,y\in O).
+\]
+For fixed $O'$ choose one $x\in O$ and try $x'\in O'$. The equivariant map with $f(x)=x'$ exists exactly when
+$\sigma(J_x)=J'_{x'}$. This is a subgroup transporter in the solvable coset just constructed. In detail, represent $J_x$ by its image under the inner embedding of the \emph{whole} centerless group $J$ in the copies of $\Aut(T)$. Conjugation by the coordinate permutation and automorphisms acts on this embedding as $\sigma$. The stabilizer may have its own center, which is why we embed it using $J$. Its generators are obtained by the point stabilizer algorithm.
+
+The equivariance equation determines the lift uniquely for the prescribed image. Compute it by orbit traversal, lift generators by differences, and check the second equation by transport of the graph of the pair-label function. Merge over $x'$ and project to the data and $\sigma$. The joint maps form a coset by the two equations. The local kernel centralizes the transitive action of $J$ on $O$ and fixes each of its orbitals, so is abelian. It can also be listed by trying the image of $x$ with identity data and identity automorphism.
+
+Apply Lemma~\ref{local} on $Z_1$ and lift the resulting coset independently on the different $O$. Project to $E\sqcup D$. This solvable coset contains the restriction of $jp$, as required. Conditions crossing distinct $O$ need not be enforced for this containment.
+\end{proof}
+
+\section{Assembly and query accounting}\label{assemble}
+
+\begin{proof}[Proof of Proposition~\ref{decode}]
+Take $k=38$ and write $V=\dom^k$. Handle the empty domain separately. Compute a chief series
+\[
+                    1=N_0\triangleleft N_1\triangleleft\cdots
+                          \triangleleft N_r=G
+\]
+of $G$, so all terms are normal in $G$ and successive factors are minimal normal in the corresponding quotients. Define
+\[
+       D_i=N_i\backslash V,\qquad
+       C_i=\ker(G\to\Sym(D_i)).
+\]
+Each partition equivalence on $V$ is $G$-invariant. It is a union of $G$-orbits on $\dom^{2k}$, and can therefore be transported to the target using the supplied correspondence. Write $D'_i$ for the resulting set of blocks. We need no generators for the individual groups $pN_i p^{-1}$ on the target side. The transported partitions give the target permutation images and kernels directly from $G'$. All partitions are unchanged if we replace $p$ by any member of $pG$.
+
+\para{Why the kernels have the required form}
+The kernels $C_i$ form an ascending chain, $C_0=1$ and $C_r=G$. Each $N_i$ is normal in $C_i$, and $N_i$ and $C_i$ have exactly the same orbits on $\dom^k$. Indeed $C_i$ fixes every $N_i$-orbit setwise and contains $N_i$. By Lemma~\ref{normallemma},
+\[
+                            C_i/N_i\ \text{is solvable}.
+\]
+For the step from $E=D_i$ to $D=D_{i-1}$, form $A=G^{E\sqcup D}$ and the analogous target image, with disjoint tags. Its kernel on $E$ is $K\simeq C_i/C_{i-1}$. The normal subgroup
+\[
+                  J=N_i C_{i-1}/C_{i-1}
+                      \simeq N_i/(N_i\cap C_{i-1})
+\]
+has solvable quotient in $K$. Since $N_i\cap C_{i-1}$ is normal in $G$ and contains $N_{i-1}$, either $J=1$ or $J$ is isomorphic to the whole chief factor. Consequently $K$ is solvable or its last derived subgroup is a direct power of a nonabelian simple group. In the latter case that subgroup equals $J$, since $J$ is perfect and $K/J$ solvable. Compute it on both sides by the derived series. This ensures that any true transporter pairs the two subgroups.
+
+\para{Induction with a variable representative}
+On $D_r$ the group acts trivially. The given correspondence of the $G$-orbits on $V$ gives a unique map of these labels, hence a singleton coset. Inductively keep a solvable coset on $D_i$ containing the restriction of \emph{some} $p_i\in pG$. At a solvable step apply Lemma~\ref{rel} to the two images and project to $D_{i-1}$. At a nonsolvable step use Lemma~\ref{semisimple} and project in the same way. The correction in $J'$ fixes the current old domain and lifts to an element of $G'$ because $A'$ is a permutation image of $G'$. Multiplying $p_i$ on the left by this lift keeps it in $G'p=pG$ and gives a representative for the next step. We retain only the projected coset. Thus later corrections need never preserve auxiliary choices that have already been discarded.
+
+At the final stage $D_0$ is the tuple set itself. Impose transport of the subset of constant tuples and restrict to it, identifying it with $\dom$. This gives the asserted solvable coset.
+
+\para{No hidden adaptive queries}
+The domain $D_{i-1}$ is always a partition of the original $\dom^k$, even after many steps. For any ordered list of at most forty blocks, choose one representative $k$-tuple in each and concatenate. The corresponding target orbit on the concatenated tuple projects onto exactly the target orbit of the block list. This procedure is independent of the choice of representatives because the block projection is equivariant and $p$ takes the partition to the paired partition. It computes the needed orbit correspondence after the batch. In Lemma~\ref{semisimple} a label uses at most four blocks, and Lemma~\ref{rel} uses pairs of at most five such labels each. Hence $40k$ entries suffice. Auxiliary sets and relations for the permutation group computations may be larger, but all have polynomial size and use no oracle.
+
+There are at most $\log_2|G|$ strict chief steps. The coset computations have polynomial cost at each step, with degrees bounded by fixed powers of the original input size. Each new step starts with a compressed generator list on one partition of $V$. The depth of the chief series therefore adds polynomial costs and does not multiply exponents. This proves the proposition and, by Section~1, Theorem~\ref{main}.
+\end{proof}
+
+\begin{cor}
+For any fixed arity, the same reduction works for isomorphism of explicitly given finite relational structures of that arity, with the decision questions still made to ordinary graph isomorphism.
+\end{cor}
+\begin{proof}
+The final filters transport each relation on the corresponding tuple set. Encode a structure by a colored graph with element vertices, one vertex per listed relation tuple colored by the relation name, and a vertex on each tuple-to-element incidence colored by its argument position. Repeated coordinates use distinct incidence vertices. Relation names and positions have disjoint color ranges from the element and pin colors. Check nullary relations directly. The induced maps on elements are exactly the structure isomorphisms. Remove colors as in Section~1.
+\end{proof}
+
+\clearpage
+\section*{Example of the two lifts}
+Consider the natural action of $S_5$ on five letters. For $k=38$, the tuple space contains a tuple listing every letter. Its stabilizer is trivial, so the kernel preserving each orbit of any subgroup $U\le S_5$ on this space is exactly $U$. Take the chief series $1<A_5<S_5$. Going from the $S_5$-orbits to the $A_5$-orbits first gives a kernel of order two. The next step has kernel $A_5$. The decoder can change the chosen representative by an even permutation without changing the map on the $A_5$-orbit labels. It keeps the choice of parity made in the first step.
+
+The situation differs in the natural action of $S_m$ with $m\ge40$. Now $A_m$ and $S_m$ have identical orbits on $38$-tuples. An odd witness can be made even by interchanging two unused letters. Thus the two coarsest partitions coincide. The next kernel is $S_m$, whose last derived subgroup is $A_m$. The decoder first acts on $A_m$-orbits of lists of tuples. The induced quotient here has order at most two, and can itself be trivial. It then applies the inner correction. The proof uses solvability of the missing quotient here. It would be incorrect to identify every chief-series term with the kernel defined by its tuple orbits.
+
+\begin{thebibliography}{9}
+\bibitem{ABL} V. Arvind, R. Beigel and A. Lozano.
+\href{https://upcommons.upc.edu/bitstream/handle/2117/84914/R98-62.pdf}{The complexity of modular graph automorphism}.
+Technical report R98-62, 1998, Sections 1 and 6. See also
+\href{https://doi.org/10.1137/S0097539799358227}{SIAM Journal on Computing 30} (2000).
+
+\bibitem{HLM} Z. Halasi, M. W. Liebeck and A. Mar\'oti.
+\href{https://arxiv.org/abs/1802.06972}{Base sizes of primitive groups: bounds with explicit constants}. Theorem 1.1.
+
+\bibitem{KLM} W. M. Kantor, E. M. Luks and P. D. Mark.
+\href{https://darkwing.uoregon.edu/~kantor/PAPERS/klmFINAL.pdf}{Sylow subgroups in parallel}. Section 6.
+
+\bibitem{LST} M. Levet, P. Srivastava and D. Thakkar.
+\href{https://arxiv.org/abs/2501.16039v4}{Complexity of constructing minimal faithful permutation representations for Fitting-free groups}. Theorem 2.11.
+
+\bibitem{LM} E. M. Luks and T. Miyazaki.
+\href{https://dmtcs.episciences.org/articles/531/}{Polynomial-time normalizers}.
+Discrete Mathematics and Theoretical Computer Science 13(4) (2011), 61--96.
+
+\bibitem{PV} I. Ponomarenko and A. V. Vasil'ev.
+\href{https://arxiv.org/abs/2612.38479}{Computing the closure of a permutation group}. Sections 5--6 and Appendix A.
+
+\bibitem{Seress} \'A. Seress.
+\href{https://doi.org/10.1112/jlms/53.2.243}{The minimal base size of primitive solvable permutation groups}.
+Journal of the London Mathematical Society 53 (1996), 243--255.
+\end{thebibliography}
+\end{document}
